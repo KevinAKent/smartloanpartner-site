@@ -625,4 +625,63 @@ input[type=range]::-moz-range-thumb{
       subEl.textContent = 'Your situation may still qualify — call for a personalized review.';
     }
   }
-  [homeValue,
+    [homeValue, age, balance].forEach(function(el){ el.addEventListener('input', update); });
+  update();
+})();
+
+/* ===== Lead form (Formspree AJAX) ===== */
+(function(){
+  var form = document.getElementById('leadForm'),
+      status = document.getElementById('formStatus');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch(form.action, {
+      method:'POST',
+      body:new FormData(form),
+      headers:{'Accept':'application/json'}
+    }).then(function(r){
+      if(r.ok){
+        form.reset();
+        status.className = 'form-status ok';
+        status.textContent = 'Thank you! We’ll be in touch within one business day.';
+      } else { throw new Error(); }
+    }).catch(function(){
+      status.className = 'form-status err';
+      status.textContent = 'Something went wrong — please call (949) 326-2207 instead.';
+    }).finally(function(){
+      btn.disabled = false; btn.textContent = 'Request My Free Consultation';
+    });
+  });
+})();
+
+/* ===== Animations (calm, senior-friendly) ===== */
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced || typeof gsap === 'undefined') return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.set('.hero .reveal', {opacity:0, y:24});
+  gsap.to('.hero .reveal', {opacity:1, y:0, duration:.9, stagger:.14, ease:'power2.out', delay:.15});
+
+  var hero = document.querySelector('.hero');
+  hero.addEventListener('mousemove', function(e){
+    var r = hero.getBoundingClientRect();
+    var x = (e.clientX - r.left)/r.width - .5,
+        y = (e.clientY - r.top)/r.height - .5;
+    gsap.to('.hero-shapes-back', {duration:2, x:x*-30, y:y*-15, ease:'power1.out'});
+    gsap.to('.hero-shapes-mid', {duration:1.5, x:x*-15, y:y*-8, ease:'power1.out'});
+  });
+
+  gsap.utils.toArray('main .reveal').forEach(function(el){
+    if(el.closest('.hero')) return;
+    gsap.fromTo(el, {opacity:0, y:28}, {
+      opacity:1, y:0, duration:.8, ease:'power2.out',
+      scrollTrigger:{trigger:el, start:'top 86%', toggleActions:'play none none none'}
+    });
+  });
+})();
+</script>
+</body>
+</html>
